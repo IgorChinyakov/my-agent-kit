@@ -2,11 +2,11 @@ use std::{fs, io::ErrorKind, path::PathBuf};
 
 use tauri::{Builder, Manager, Runtime, State};
 
-struct WorkingDirectories(PathBuf);
+struct WorkingDirectoriesFile(PathBuf);
 
 #[tauri::command]
 fn list_working_directories(
-    settings: State<'_, WorkingDirectories>,
+    settings: State<'_, WorkingDirectoriesFile>,
 ) -> Result<Vec<String>, String> {
     let contents = match fs::read(&settings.0) {
         Ok(contents) => contents,
@@ -19,7 +19,7 @@ fn list_working_directories(
 
 #[tauri::command]
 fn save_working_directories(
-    settings: State<'_, WorkingDirectories>,
+    settings: State<'_, WorkingDirectoriesFile>,
     directories: Vec<String>,
 ) -> Result<Vec<String>, String> {
     let parent = settings
@@ -48,7 +48,7 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let path = app.path().app_data_dir()?.join("working-directories.json");
-            app.manage(WorkingDirectories(path));
+            app.manage(WorkingDirectoriesFile(path));
             Ok(())
         })
         .run(tauri::generate_context!())

@@ -54,7 +54,7 @@ function App() {
         <div className="settings-header">
           <div>
             <h2 id="working-directories">Рабочие каталоги</h2>
-            <p>Здесь панель ищет проекты, запущенные напрямую в macOS.</p>
+            <p>Каталоги для поиска проектов, запущенных напрямую в macOS.</p>
           </div>
           <button
             type="button"

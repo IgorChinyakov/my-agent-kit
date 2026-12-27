@@ -8,11 +8,11 @@ use tauri::{
     WebviewWindow, WebviewWindowBuilder,
 };
 
-use super::{register_commands, WorkingDirectories};
+use super::{register_commands, WorkingDirectoriesFile};
 
 fn start_app(settings: &Path) -> (tauri::App<MockRuntime>, WebviewWindow<MockRuntime>) {
     let app = register_commands(mock_builder())
-        .manage(WorkingDirectories(settings.to_path_buf()))
+        .manage(WorkingDirectoriesFile(settings.to_path_buf()))
         .build(mock_context(noop_assets()))
         .unwrap();
     let window = WebviewWindowBuilder::new(&app, "main", Default::default())
