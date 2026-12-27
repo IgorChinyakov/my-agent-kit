@@ -1,0 +1,107 @@
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #e9f0e8;
+  background: #15201e;
+  font-synthesis: none;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+.panel {
+  max-width: 54rem;
+  margin: auto;
+  padding: clamp(1.25rem, 5vw, 3rem);
+}
+
+.panel-header,
+.settings-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.title-mark {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: .65rem;
+  background: #c0e896;
+  color: #18251c;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.65rem;
+  letter-spacing: -.035em;
+}
+
+.settings {
+  margin-top: 2rem;
+  padding: 1.25rem;
+  border: 1px solid #3b4841;
+  border-radius: .85rem;
+  background: #202d28;
+}
+
+.settings-header {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+p {
+  margin: .4rem 0 0;
+  color: #becbc1;
+  line-height: 1.45;
+}
+
+button {
+  padding: .55rem .8rem;
+  border: 0;
+  border-radius: .5rem;
+  background: #c0e896;
+  color: #18251c;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+button:hover:enabled { background: #d4f5b1; }
+button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+button:disabled { opacity: .55; cursor: default; }
+
+ul,
+.empty {
+  margin: 1.25rem 0 0;
+  padding: 0;
+  border: 1px solid #3b4841;
+  border-radius: .55rem;
+  background: #182420;
+  list-style: none;
+}
+
+li,
+.empty {
+  padding: .8rem 1rem;
+}
+
+li {
+  font: .85rem/1.45 ui-monospace, monospace;
+  overflow-wrap: anywhere;
+}
+
+li + li { border-top: 1px solid #3b4841; }
+
+.error {
+  margin-top: 1rem;
+  color: #ffbcb3;
+  overflow-wrap: anywhere;
+}
