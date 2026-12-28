@@ -105,3 +105,48 @@ li + li { border-top: 1px solid #3b4841; }
   color: #ffbcb3;
   overflow-wrap: anywhere;
 }
+
+.projects-table {
+  width: 100%;
+  margin-top: 1rem;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.projects-table th,
+.projects-table td {
+  padding: .7rem .55rem;
+  border-bottom: 1px solid #3b4841;
+  vertical-align: top;
+}
+
+.projects-table thead {
+  font-size: .85rem;
+  color: #becbc1;
+}
+
+.project-directory {
+  width: 55%;
+  font: .85rem/1.45 ui-monospace, monospace;
+  overflow-wrap: anywhere;
+}
+
+.project-status {
+  color: #c0e896;
+  font-size: .875rem;
+}
+
+.project-instances {
+  margin: 0;
+  border: 0;
+  background: transparent;
+}
+
+.project-instances li {
+  padding: 0;
+  border: 0;
+}
+
+.project-instances li + li {
+  margin-top: .35rem;
+}

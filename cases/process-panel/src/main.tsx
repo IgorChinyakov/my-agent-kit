@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { RunningProjects } from "./running-projects";
 import "./styles.css";
 
 function App() {
@@ -50,6 +51,7 @@ function App() {
         <div className="title-mark" aria-hidden="true">▰</div>
         <h1>Панель процессов</h1>
       </header>
+      {directories && directories.length > 0 && <RunningProjects directories={directories} />}
       <section aria-labelledby="working-directories" className="settings">
         <div className="settings-header">
           <div>
