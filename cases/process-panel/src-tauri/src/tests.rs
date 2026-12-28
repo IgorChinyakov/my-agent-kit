@@ -23,7 +23,9 @@ fn start_app_with_processes(
     source: impl Fn() -> Result<Vec<discovery::RunningProcess>, String> + Send + Sync + 'static,
 ) -> (tauri::App<MockRuntime>, WebviewWindow<MockRuntime>) {
     let app = register_commands(mock_builder())
-        .manage(MacOsProcessSource(Box::new(source)))
+        .manage(MacOsProcessSource {
+            scan: Box::new(source),
+        })
         .manage(WorkingDirectoriesFile(settings.to_path_buf()))
         .build(mock_context(noop_assets()))
         .unwrap();
@@ -99,9 +101,14 @@ fn projects_group_listening_ports_by_process_and_nearest_git_root() {
     }
     for repo in [work.join("outer"), project.clone(), root.clone()] {
         let git_dir = repo.join(".git");
-        std::fs::create_dir(&git_dir).unwrap();
+        std::fs::create_dir_all(git_dir.join("objects")).unwrap();
+        std::fs::create_dir(git_dir.join("refs")).unwrap();
         std::fs::write(git_dir.join("HEAD"), "ref: refs/heads/main\n").unwrap();
     }
+
+    let incomplete_marker = launch.join(".git");
+    std::fs::create_dir(&incomplete_marker).unwrap();
+    std::fs::write(incomplete_marker.join("HEAD"), "ref: refs/heads/main\n").unwrap();
 
     let listeners = concat!(
         "p41\0\nf7\0n127.0.0.1:8001\0\nf8\0n[::1]:8002\0\nf9\0n*:8001\0\n",

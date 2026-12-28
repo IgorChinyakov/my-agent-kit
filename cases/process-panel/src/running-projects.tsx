@@ -75,7 +75,7 @@ function ProjectsTable({ projects }: { projects: RunningProject[] }) {
             <td>
               <ul className="project-instances">
                 {project.instances.map(({ pid, ports }) => (
-                  <li key={pid}>PID {pid} · {ports.join(", ")}</li>
+                  <li key={pid}>{ports.join(", ")}</li>
                 ))}
               </ul>
             </td>

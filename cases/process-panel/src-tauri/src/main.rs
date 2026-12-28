@@ -71,9 +71,9 @@ fn register_commands<R: Runtime>(builder: Builder<R>) -> Builder<R> {
 fn main() {
     register_commands(Builder::default())
         .plugin(tauri_plugin_dialog::init())
-        .manage(MacOsProcessSource(Box::new(
-            discovery::scan_macos_processes,
-        )))
+        .manage(MacOsProcessSource {
+            scan: Box::new(discovery::scan_macos_processes),
+        })
         .setup(|app| {
             let path = app.path().app_data_dir()?.join("working-directories.json");
             app.manage(WorkingDirectoriesFile(path));

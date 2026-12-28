@@ -10,9 +10,9 @@ use std::{
 
 use serde::Serialize;
 
-pub(crate) struct MacOsProcessSource(
-    pub(crate) Box<dyn Fn() -> Result<Vec<RunningProcess>, String> + Send + Sync>,
-);
+pub(crate) struct MacOsProcessSource {
+    pub(crate) scan: Box<dyn Fn() -> Result<Vec<RunningProcess>, String> + Send + Sync>,
+}
 
 pub(crate) struct RunningProcess {
     directory: PathBuf,
@@ -51,7 +51,10 @@ pub(crate) fn scan_macos_processes() -> Result<Vec<RunningProcess>, String> {
         ));
     }
 
-    Ok(processes_from_lsof(&output.stdout, process_directory))
+    Ok(processes_from_lsof(
+        &output.stdout,
+        process_current_directory,
+    ))
 }
 
 pub(crate) fn processes_from_lsof(
@@ -93,7 +96,7 @@ pub(crate) fn processes_from_lsof(
         .collect()
 }
 
-fn process_directory(pid: u32) -> Option<PathBuf> {
+fn process_current_directory(pid: u32) -> Option<PathBuf> {
     let pid = i32::try_from(pid).ok()?;
     let mut info = MaybeUninit::<libc::proc_vnodepathinfo>::zeroed();
     let size = size_of::<libc::proc_vnodepathinfo>() as i32;
@@ -140,7 +143,7 @@ pub(crate) fn list_projects(
     }
 
     let mut projects = BTreeMap::<String, Vec<RunningInstance>>::new();
-    for process in (source.0)()? {
+    for process in (source.scan)()? {
         let Some(directory) = project_directory(&process.directory, &roots) else {
             continue;
         };
@@ -182,22 +185,36 @@ fn project_directory<'a>(directory: &'a Path, roots: &[PathBuf]) -> Option<&'a P
 
 fn is_git_root(directory: &Path) -> bool {
     let marker = directory.join(".git");
-    if marker.is_dir() {
-        return marker.join("HEAD").is_file();
-    }
-
-    if !marker.is_file() {
+    let git_dir = if marker.is_file() {
+        // Linked worktrees and submodules point to their metadata via a gitfile.
+        let Ok(contents) = fs::read_to_string(&marker) else {
+            return false;
+        };
+        let Some(path) = contents.strip_prefix("gitdir: ") else {
+            return false;
+        };
+        let path = path.trim_end_matches(['\r', '\n']);
+        if path.is_empty() {
+            return false;
+        }
+        directory.join(path)
+    } else {
+        marker
+    };
+    if !git_dir.join("HEAD").is_file() {
         return false;
     }
 
-    // Linked worktrees and submodules use a gitfile pointing to their metadata.
-    fs::read_to_string(marker)
-        .ok()
-        .and_then(|contents| {
-            let git_dir = contents
-                .trim_end_matches(['\r', '\n'])
-                .strip_prefix("gitdir: ")?;
-            (!git_dir.is_empty()).then(|| directory.join(git_dir).join("HEAD"))
-        })
-        .is_some_and(|head| head.is_file())
+    // A linked worktree keeps objects and refs in the shared Git directory.
+    let common_dir_file = git_dir.join("commondir");
+    let common_dir = if common_dir_file.is_file() {
+        let Ok(path) = fs::read_to_string(common_dir_file) else {
+            return false;
+        };
+        git_dir.join(path.trim_end_matches(['\r', '\n']))
+    } else {
+        git_dir
+    };
+
+    common_dir.join("objects").is_dir() && common_dir.join("refs").is_dir()
 }
